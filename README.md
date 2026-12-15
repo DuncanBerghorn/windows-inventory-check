@@ -6,6 +6,8 @@ During my IT internship, I compared Active Directory computer records with a Win
 
 This is a new, AI-assisted PowerShell demonstration of that comparison. All data is fictional. It runs offline and makes no changes to Active Directory, files or devices.
 
+**[Run the fictional comparison in your browser](https://duncan.coastalritechhelp.com/#inventory)** or use the script below. Both examples use the same seven rows.
+
 ## Try it in PowerShell
 
 From this directory, run the following commands.
