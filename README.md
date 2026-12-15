@@ -1,33 +1,29 @@
-# Windows inventory reconciliation
+# Windows inventory reconciliation in PowerShell
 
-[Portfolio](https://duncan.coastalritechhelp.com/) · [Duncan Berghorn](https://www.linkedin.com/in/duncanberghorn/)
+During my IT internship I compared Active Directory computer records with a workstation inventory. I recreated the comparison with fictional exports so I could show a problem a simple lookup misses.
 
-During my IT internship, I compared Active Directory computer records with a Windows inventory spreadsheet. One question behind that work was simple. If a workstation appears on only one list, which record should someone check?
+**LAB-04 appears on both lists.** There are two directory rows and one inventory row. Calling that a match would hide a record that needs review.
 
-This is a new, AI-assisted PowerShell demonstration of that comparison. All data is fictional. It runs offline and makes no changes to Active Directory, files or devices.
+[Try the comparison in your browser](https://duncan.coastalritechhelp.com/#inventory) · [PowerShell script](Compare-Inventory.ps1) · [Tests](Test-Inventory.ps1)
 
-**[Run the fictional comparison in your browser](https://duncan.coastalritechhelp.com/#inventory)** or use the script below. Both examples use the same seven rows.
+## What I’d check next
 
-## Try it in PowerShell
+| Name | Directory | Inventory | Result | Follow-up |
+| --- | ---: | ---: | --- | --- |
+| LAB-01 | 1 | 1 | Both lists | Spacing and case differ. Confirm the device identifier if identity matters. |
+| LAB-02 | 1 | 0 | Directory only | Check the inventory export date against recent changes. |
+| LAB-03 | 0 | 1 | Inventory only | Check for a rename or retirement. |
+| LAB-04 | 2 | 1 | Duplicate | Compare both directory records with a stable device ID and the inventory owner’s records. |
 
-From this directory, run the following commands.
+## Run locally
+
+Use PowerShell 7 from the repository root. The default inputs are [directory.csv](directory.csv) and [inventory.csv](inventory.csv). The comparison reads CSV files and returns objects without contacting Active Directory or changing devices.
 
 ```powershell
 ./Compare-Inventory.ps1
 ./Test-Inventory.ps1
 ```
 
-The first command reads two CSV exports and prints the differences. The second checks the results against the sample data. PowerShell 7 is recommended.
+The script trims spaces, normalizes case and counts each name on each side. A duplicate takes precedence over every other result. The tests reverse the inputs to catch mislabeled columns and reject empty exports, missing headers and blank names. They also check that three variants of one name count as three records.
 
-| Computer | Result | What I would check |
-| --- | --- | --- |
-| LAB-01 | Both lists | Spacing and capitalization differ, but the names match. |
-| LAB-02 | Directory only | Was the inventory updated after a recent change? |
-| LAB-03 | Inventory only | Was the computer renamed or retired? |
-| LAB-04 | Duplicate | Review both rows before trusting the match. |
-
-## How it works
-
-The script trims whitespace, normalizes case and counts occurrences on each side. Duplicate names take priority over a match. Blank computer names stop the comparison so incomplete data can be corrected.
-
-A matching name alone cannot establish device identity or prove a computer has been patched. For a real review, I’d check a stable device identifier, the export dates and the owner’s records before suggesting a change. Keep real exports outside this public project.
+A name match alone cannot verify ownership or patch status. Keep real exports outside this public repository.
